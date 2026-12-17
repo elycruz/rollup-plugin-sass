@@ -61,9 +61,8 @@ test.serial('insertStyle should work in a DOM environment', async (t) => {
     cssStr!,
     "stylesheet's content should equal returned css string",
   );
-  t.is(
+  t.false(
     styleSheet.hasAttribute('type'),
-    false,
     'Should not set a redundant `type` attribute',
   );
 });
