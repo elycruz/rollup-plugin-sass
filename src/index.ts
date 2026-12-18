@@ -61,12 +61,6 @@ export = function plugin(
   return {
     name: 'rollup-plugin-sass',
 
-    /** @see https://rollupjs.org/plugin-development/#buildstart */
-    buildStart() {
-      pluginState.styles = [];
-      pluginState.styleMaps = {};
-    },
-
     /** @see https://rollupjs.org/plugin-development/#resolveid */
     resolveId(source) {
       if (source === INSERT_STYLE_ID) {
@@ -192,10 +186,22 @@ export = function plugin(
     },
 
     async generateBundle(outputOptions, bundle: OutputBundle, isWrite) {
-      const { styles } = pluginState;
       const { output, insert } = pluginOptions;
 
-      if (!isWrite || (!insert && (!styles.length || output === false))) {
+      // `pluginState` outlives individual builds, since rollup doesn't re-run `transform` for cached
+      // modules (e.g., unchanged files in watch mode); so here we only use the styles that are
+      // still part of the module graph (`getModuleIds` is not available in older rollup versions).
+      const moduleIds = this.getModuleIds && new Set(this.getModuleIds());
+      const styles = moduleIds
+        ? pluginState.styles.filter(({ id }) => id && moduleIds.has(id))
+        : pluginState.styles;
+
+      // In watch mode, removing the last stylesheet should clear previously written styles.
+      const hasOutput =
+        styles.length > 0 ||
+        (this.meta.watchMode && pluginState.styles.length > 0);
+
+      if (!isWrite || (!insert && (!hasOutput || output === false))) {
         return;
       }
 
