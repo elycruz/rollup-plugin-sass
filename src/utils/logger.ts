@@ -1,3 +1,1 @@
-export const log = console.log.bind(console);
-export const warn = console.warn.bind(console);
-export const error = console.error.bind(console);
+export const { log, warn, error } = console;
