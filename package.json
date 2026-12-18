@@ -1,6 +1,6 @@
 {
   "name": "rollup-plugin-sass",
-  "version": "1.16.0-rc.1",
+  "version": "1.16.0-rc.2",
   "description": "Rollup Sass files.",
   "main": "dist/index.js",
   "typings": "dist/index.d.ts",
@@ -14,25 +14,18 @@
   "scripts": {
     "prepare": "npm run build && npm test && (husky || exit 0)",
     "preversion": "npm run lint && npm run build && npm test",
-    "postversion": "git push --follow-tags origin HEAD",
-    "build": "npm run build-downlevel-dts && tsc --project tsconfig.build.json",
+    "postversion": "git push --atomic --follow-tags origin HEAD",
+    "build": "tsc --project tsconfig.build.json && npm run build-downlevel-dts",
     "build-downlevel-dts": "node scripts/clean-and-run-downlevel-dts.js",
-    "downlevel-dts": "downlevel-dts . ts3.5 [--to=3.5]",
     "test": "nyc --reporter=html --reporter=text ava && npm run test:types",
     "test:types": "tsc --project tsconfig.spec.json --noEmit",
-    "coverage": "nyc report --reporter=text-lcov | coveralls",
+    "coverage": "nyc report --reporter=text",
     "output-coverage-lcov": "nyc report --reporter=text-lcov > coverage/tests.lcov",
     "commitlint": "commitlint --edit",
     "format": "prettier . --check",
     "format:fix": "prettier . --write",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
-  },
-  "standard": {
-    "ignore": [
-      "dist/",
-      "test/fixtures/"
-    ]
   },
   "repository": {
     "type": "git",
@@ -53,7 +46,8 @@
   },
   "homepage": "https://github.com/elycruz/rollup-plugin-sass#readme",
   "files": [
-    "dist"
+    "dist",
+    "ts3.5"
   ],
   "ava": {
     "files": [
@@ -64,43 +58,53 @@
       "ts"
     ],
     "require": [
-      "ts-node/register"
+      "./scripts/register-ts-tests.js"
     ],
     "snapshotDir": "./test/snapshots"
   },
   "dependencies": {
     "@rollup/pluginutils": "^3 || ^4 || ^5",
-    "resolve": "^1.22.12",
-    "sass": "^1.99.0"
+    "resolve": "^1.22.14",
+    "sass": "^1.108.1"
   },
   "devDependencies": {
-    "@ava/typescript": "^5.0.0",
-    "@commitlint/cli": "^19.8.1",
-    "@commitlint/config-conventional": "^19.8.1",
-    "@eslint/js": "^9.17.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/js": "^10.0.1",
     "@types/icss-utils": "^5.1.2",
-    "@types/node": "^18.19.130",
+    "@types/node": "^20.19.43",
     "@types/resolve": "^1.20.6",
-    "@types/sinon": "^17.0.4",
-    "ava": "^6.4.1",
-    "coveralls-next": "^6.0.2",
-    "downlevel-dts": "^0.10.1",
-    "eslint": "^9.39.5",
-    "eslint-plugin-ava": "^15.1.0",
-    "happy-dom": "^20.11.1",
+    "@types/sinon": "^22.0.2",
+    "ava": "^8.6.0",
+    "downlevel-dts": "^0.11.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-ava": "^18.0.0",
+    "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
     "icss-utils": "^5.1.0",
-    "nyc": "^17.1.0",
-    "postcss": "^8.5.25",
-    "postcss-modules": "^6.0.1",
-    "prettier": "^3.9.6",
+    "nyc": "^18.0.0",
+    "postcss": "^8.5.35",
+    "postcss-modules": "^9.1.4",
+    "prettier": "^3.10.3",
     "rollup": "^1 || ^2 || ^3",
-    "sinon": "^18.0.1",
+    "sinon": "^22.1.0",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.65.0"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
+  },
+  "overrides": {
+    "nyc": {
+      "glob": "^14.0.9",
+      "minimatch": "^11.0.18"
+    },
+    "downlevel-dts": {
+      "shelljs": "^0.10.0"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.0.2"
+    }
   },
   "engines": {
-    "node": ">=10"
+    "node": ">=20.19.0"
   }
 }

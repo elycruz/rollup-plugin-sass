@@ -100,17 +100,17 @@ jobs:
           esac
 
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           # Full history and tags - the "tag already exists" guard below needs
           # every tag, and `actions/checkout` fetches none by default.
           fetch-depth: 0
-          # Writes the GITHUB_TOKEN into .git/config as an http.extraheader,
-          # which is what authenticates the `postversion` push.  Do not disable.
+          # Keeps the GITHUB_TOKEN available to later git commands, which is what
+          # authenticates the `postversion` push.  Do not disable.
           persist-credentials: true
 
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -188,6 +188,8 @@ jobs:
       # Runs, in order: `preversion` (lint, build, test) -> bump package.json and
       # package-lock.json -> commit -> annotated tag -> `postversion` (push).
       # A failing `preversion` aborts before anything is committed or tagged.
+      # The push is atomic, so if branch protection rejects the commit then the tag
+      # is not pushed either.
       - name: Bump, test, commit, tag, and push
         env:
           RELEASE_TYPE: ${{ inputs.release-type }}

@@ -6,7 +6,8 @@
 
     /* Modules */
     "module": "CommonJS",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
+    "types": ["node"],
 
     /* Emit */
     "declaration": true,
@@ -14,7 +15,6 @@
     "outDir": "./dist",
     "removeComments": true,
     "importHelpers": false,
-    "downlevelIteration": true,
     "sourceMap": true,
     "preserveConstEnums": true,
 
