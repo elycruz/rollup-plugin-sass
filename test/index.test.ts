@@ -1016,8 +1016,8 @@ const createApiOptionTestCaseTitle: TitleFn<[RollupPluginSassOptions]> = (
       const writeResultOutput = writeResult.output;
 
       // Check for output chunk
-      t.true(
-        !!writeResult.output?.length,
+      t.truthy(
+        writeResult.output?.length,
         'output should contain an output chunk',
       );
 
@@ -1063,22 +1063,22 @@ const createApiOptionTestCaseTitle: TitleFn<[RollupPluginSassOptions]> = (
       });
 
       // Check for output chunk
-      t.true(
-        !!writeResult.output?.length,
+      t.truthy(
+        writeResult.output?.length,
         'output should contain an output chunk',
       );
 
       // Check for 'map' entry in chunk
-      t.true(
-        !!writeResult.output[0].map,
+      t.truthy(
+        writeResult.output[0].map,
         "rollup output output chunk's `map` property should be set",
       );
 
       // Check for source map file
       const contents = await fs.readFile(sourceMapFilePath);
 
-      t.true(
-        !!contents.toString(),
+      t.truthy(
+        contents.toString(),
         `${sourceMapFilePath} should have been written.`,
       );
     },
@@ -1150,7 +1150,7 @@ const createApiOptionTestCaseTitle: TitleFn<[RollupPluginSassOptions]> = (
       // Get target module.
       // ----
       const targetModule = bundle?.cache?.modules[0];
-      t.true(!!targetModule, 'Expected bundle data');
+      t.truthy(targetModule, 'Expected bundle data');
 
       // Ensure target module transform dependencies indeed end with expected file path tails.
       // ----

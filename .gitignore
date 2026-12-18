@@ -8,4 +8,5 @@
 coverage/
 dist/
 node_modules/
+tmp/
 ts3.5/

@@ -1,58 +1,47 @@
 /**
  * @script clean-and-run-downlevel-dts.js
- * @description Removes '{repo-root}/ts3.5' directory, re-creates it, runs
- *  `npm run downlevel-dts` from repo-root, and copies the root tsconfig.json file into new directory.
+ * @description Removes '{repo-root}/ts3.5' directory, and regenerates it from the type declarations
+ *  in '{repo-root}/dist' (requires `tsc` build to have been run first).
  */
 const fs = require('fs').promises;
 const path = require('path');
 const { spawn } = require('child_process');
 
-const { log, warn, error } = console;
+const { log, error } = console;
 const rootDir = path.join(__dirname, '..');
-const outputDir = path.resolve(path.join(__dirname, '../ts3.5'));
-const tsConfigFilePath = path.join(rootDir, 'tsconfig.json');
-const tsConfigOutFilePath = path.join(outputDir, 'tsconfig.json');
+const outputDir = path.join(rootDir, 'ts3.5');
 
-// Run 'clean-and-run' process
-(async () =>
-  fs
-    .rm(outputDir, { recursive: true })
-    // If error is any other than "file doesn't exist"/"ENOENT" ensure error is thrown.
-    .catch((err) => (err.code !== 'ENOENT' ? error(err) : null))
+const runDownlevelDts = () =>
+  new Promise((resolve, reject) => {
+    // Run the package's script via `node`, directly - Spawning 'npm' fails on Windows ('npm' is a '.cmd' file there).
+    const subProcess = spawn(
+      process.execPath,
+      [
+        require.resolve('downlevel-dts/index.js'),
+        'dist',
+        'ts3.5/dist',
+        '--to=3.5',
+      ],
+      { cwd: rootDir, stdio: 'inherit' },
+    );
 
-    .then(() => fs.mkdir(outputDir))
+    subProcess.on('error', reject);
+    subProcess.on('close', (code) =>
+      code === 0
+        ? resolve()
+        : reject(new Error(`"downlevel-dts" exited with code ${code}.`)),
+    );
+  });
 
-    .then(() => fs.copyFile(tsConfigFilePath, tsConfigOutFilePath))
+(async () => {
+  await fs.rm(outputDir, { recursive: true, force: true });
+  await runDownlevelDts();
 
-    // Run downlevel-dts
-    .then(
-      () =>
-        new Promise((resolve, reject) => {
-          // Start downlevel-dts package script
-          const subProcess = spawn('npm', ['run', 'downlevel-dts'], {
-            cwd: rootDir,
-          });
+  // Ensure the package's entry point declarations were generated ("typesVersions", in 'package.json', relies on these).
+  await fs.access(path.join(outputDir, 'dist/index.d.ts'));
 
-          // Log child process buffer data as `string`
-          subProcess.stdout.on('data', (data) =>
-            log(data.toString().trim() + '\n'),
-          );
-
-          // Log stderr, child process, buffer data as a `string`
-          subProcess.stderr.on('data', (data) =>
-            warn(data.toString().trim() + '\n'),
-          );
-
-          // Handle process end
-          subProcess.on('close', (code) =>
-            code !== 0
-              ? reject(`Child process existed with code ${code}.\n`)
-              : resolve(
-                  '"clean-and-run-downlevel-dts" completed successfully.\n',
-                ),
-          );
-
-          // Catch process start errors
-          subProcess.on('error', reject);
-        }),
-    ))().then(log, error);
+  log('"clean-and-run-downlevel-dts" completed successfully.\n');
+})().catch((err) => {
+  error(err);
+  process.exitCode = 1;
+});
