@@ -12,7 +12,9 @@
     }
   },
   "scripts": {
-    "prepare": "npm run build && npm test && husky",
+    "prepare": "npm run build && npm test && (husky || exit 0)",
+    "preversion": "npm run lint && npm run build && npm test",
+    "postversion": "git push --atomic --follow-tags origin HEAD",
     "build": "tsc --project tsconfig.build.json && npm run build-downlevel-dts",
     "build-downlevel-dts": "node scripts/clean-and-run-downlevel-dts.js",
     "test": "nyc --reporter=html --reporter=text ava && npm run test:types",
