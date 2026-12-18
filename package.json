@@ -56,7 +56,7 @@
       "ts"
     ],
     "require": [
-      "./node_modules/ts-node/register/index.js"
+      "./scripts/register-ts-tests.js"
     ],
     "snapshotDir": "./test/snapshots"
   },
@@ -73,7 +73,7 @@
     "@types/node": "^20.19.43",
     "@types/resolve": "^1.20.6",
     "@types/sinon": "^22.0.2",
-    "ava": "^7.0.0",
+    "ava": "^8.6.0",
     "downlevel-dts": "^0.11.0",
     "eslint": "^10.17.0",
     "eslint-plugin-ava": "^18.0.0",
@@ -93,12 +93,6 @@
   "overrides": {
     "nyc": {
       "glob": "^14.0.9",
-      "minimatch": "^11.0.18"
-    },
-    "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.18"
-    },
-    "eslint": {
       "minimatch": "^11.0.18"
     },
     "downlevel-dts": {
