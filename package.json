@@ -56,7 +56,7 @@
       "ts"
     ],
     "require": [
-      "ts-node/register"
+      "./node_modules/ts-node/register/index.js"
     ],
     "snapshotDir": "./test/snapshots"
   },
