@@ -10,13 +10,16 @@
 # GitHub Release - `publish.yml` is triggered by `release: created`, which this
 # never produces, so cutting an actual release stays an explicit human step.
 #
-# Caveat: pushes authenticated with GITHUB_TOKEN do not trigger other workflows,
-# so the release commit will not re-run `CI.yml`.  That is acceptable here since
-# lint, build, and test all run below, against the very tree being tagged.
+# `main` only accepts direct pushes from admins, and GitHub doesn't offer bypass
+# lists on personal repositories, so GITHUB_TOKEN cannot be used to push here.
+# The push uses an admin's fine-grained token instead ("Contents: Read and write"
+# on this repository only), stored as `RELEASE_TOKEN` in the `release`
+# environment, which should only allow deployments from `main`.
+#
+# Unlike GITHUB_TOKEN pushes, this one triggers `CI.yml` on the release commit.
 name: Tag and Version
 
-# Repository default workflow permission is `read`, so the job below has to
-# elevate explicitly in order to push.
+# GITHUB_TOKEN only needs to read - The push uses RELEASE_TOKEN, see above.
 permissions:
   contents: read
 
@@ -53,8 +56,8 @@ jobs:
     name: 'Tag and version (${{ inputs.release-type }})'
     runs-on: ubuntu-latest
 
-    permissions:
-      contents: write # Push the version commit and the tag.
+    # Provides RELEASE_TOKEN.
+    environment: release
 
     env:
       # husky@9 short-circuits on this at both install and hook-exec time.  We
@@ -105,8 +108,9 @@ jobs:
           # Full history and tags - the "tag already exists" guard below needs
           # every tag, and `actions/checkout` fetches none by default.
           fetch-depth: 0
-          # Keeps the GITHUB_TOKEN available to later git commands, which is what
-          # authenticates the `postversion` push.  Do not disable.
+          # Persisted for later git commands, which is what authenticates the
+          # `postversion` push.  Do not disable.
+          token: ${{ secrets.RELEASE_TOKEN }}
           persist-credentials: true
 
       - name: Use Node.js
