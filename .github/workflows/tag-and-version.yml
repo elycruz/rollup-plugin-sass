@@ -14,7 +14,12 @@
 # lists on personal repositories, so GITHUB_TOKEN cannot be used to push here.
 # The push uses an admin's fine-grained token instead ("Contents: Read and write"
 # on this repository only), stored as `RELEASE_TOKEN` in the `release`
-# environment, which should only allow deployments from `main`.
+# environment, which should only allow deployments from `main` and maintenance
+# branches.
+#
+# Maintenance branches, for patching older versions, are named after the versions
+# they hold: `v1.x.x`, or `v1.16.x`.  Only versions in that range can be tagged
+# from them.
 #
 # Unlike GITHUB_TOKEN pushes, this one triggers `CI.yml` on the release commit.
 name: Tag and Version
@@ -68,11 +73,14 @@ jobs:
 
     steps:
       # Run the guards before checkout so a mis-dispatch fails in seconds.
-      - name: 'Guard: must be dispatched from main'
-        if: github.ref != 'refs/heads/main'
+      - name: 'Guard: must be dispatched from main or a maintenance branch'
         run: |
-          echo "::error::This workflow may only be run from 'main' (got '${{ github.ref }}')."
-          exit 1
+          set -euo pipefail
+
+          if ! printf '%s' "$GITHUB_REF" | grep -Eq '^refs/heads/(main|v[0-9]+\.([0-9]+|x)\.x)$'; then
+            echo "::error::This workflow may only be run from 'main', or a maintenance branch such as 'v1.x.x' or 'v1.16.x' (got '$GITHUB_REF')."
+            exit 1
+          fi
 
       # `inputs.*` reach the shell via `env:` rather than `${{ }}` interpolation
       # so that a crafted `preid` cannot inject shell.  The `options:` list above
@@ -166,6 +174,28 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
           echo "$CURRENT -> $NEXT (tag v$NEXT)"
+
+      - name: 'Guard: version belongs on this branch'
+        env:
+          NEXT: ${{ steps.next.outputs.next }}
+        run: |
+          set -euo pipefail
+
+          if [ "$GITHUB_REF_NAME" = 'main' ]; then
+            exit 0
+          fi
+
+          # 'v1.x.x' -> '1.', 'v1.16.x' -> '1.16.'
+          RANGE="${GITHUB_REF_NAME#v}"
+          RANGE="${RANGE%%x*}"
+
+          case "$NEXT" in
+            "$RANGE"*) ;;
+            *)
+              echo "::error::Version $NEXT does not belong on '$GITHUB_REF_NAME'."
+              exit 1
+              ;;
+          esac
 
       - name: 'Guard: tag does not already exist'
         env:

@@ -5,9 +5,10 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # Includes maintenance branches, e.g. 'v1.x.x' and 'v1.16.x'.
+    branches: [main, 'v[0-9]+.x.x', 'v[0-9]+.[0-9]+.x']
   pull_request:
-    branches: [main, dev]
+    branches: [main, dev, 'v[0-9]+.x.x', 'v[0-9]+.[0-9]+.x']
 
 jobs:
   build-and-test:
