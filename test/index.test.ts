@@ -1176,7 +1176,7 @@ const createApiOptionTestCaseTitle: TitleFn<[RollupPluginSassOptions]> = (
 // #region watch-mode regression test (issue #218)
 {
   const title =
-    'buildStart should reset pluginState so dropped imports do not appear in subsequent builds (watch-mode regression)';
+    'dropped imports should not appear in subsequent builds using the same plugin instance (issue #218)';
 
   const macro = test.macro<[RollupPluginSassOptions]>({
     async exec(t, pluginOptions) {
