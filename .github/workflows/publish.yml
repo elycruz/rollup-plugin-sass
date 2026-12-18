@@ -26,7 +26,12 @@ jobs:
       - name: Install and test
         run: npm ci
 
+      # Only the highest stable version is tagged 'latest', so prereleases, and
+      # patches for older versions, don't become the default install.
       - name: Publish Release
-        run: npm publish
+        run: |
+          DIST_TAG="$(node scripts/get-npm-dist-tag.js)"
+          echo "Publishing with dist-tag '$DIST_TAG'."
+          npm publish --tag "$DIST_TAG"
         env:
           NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
