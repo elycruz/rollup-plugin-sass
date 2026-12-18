@@ -13,9 +13,8 @@
   },
   "scripts": {
     "prepare": "npm run build && npm test && husky",
-    "build": "npm run build-downlevel-dts && tsc --project tsconfig.build.json",
+    "build": "tsc --project tsconfig.build.json && npm run build-downlevel-dts",
     "build-downlevel-dts": "node scripts/clean-and-run-downlevel-dts.js",
-    "downlevel-dts": "downlevel-dts . ts3.5 [--to=3.5]",
     "test": "nyc --reporter=html --reporter=text ava && npm run test:types",
     "test:types": "tsc --project tsconfig.spec.json --noEmit",
     "coverage": "nyc report --reporter=text",
@@ -45,7 +44,8 @@
   },
   "homepage": "https://github.com/elycruz/rollup-plugin-sass#readme",
   "files": [
-    "dist"
+    "dist",
+    "ts3.5"
   ],
   "ava": {
     "files": [
