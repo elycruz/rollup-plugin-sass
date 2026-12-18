@@ -18,7 +18,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
         # Versions the dev tooling supports - The lowest version in "engines" is covered by 'smoke-test', below.
-        node-version: [22.x, 24.x]
+        node-version: [22.x, 24.x, 26.x]
 
     runs-on: ${{ matrix.os }}
 
