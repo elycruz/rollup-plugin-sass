@@ -66,8 +66,8 @@
     "sass": "^1.108.1"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@types/icss-utils": "^5.1.2",
     "@types/node": "^20.19.43",
@@ -75,37 +75,37 @@
     "@types/sinon": "^22.0.2",
     "ava": "^7.0.0",
     "downlevel-dts": "^0.11.0",
-    "eslint": "^10.14.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-ava": "^18.0.0",
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
     "icss-utils": "^5.1.0",
     "nyc": "^18.0.0",
-    "postcss": "^8.5.32",
-    "postcss-modules": "^9.0.1",
-    "prettier": "^3.9.10",
+    "postcss": "^8.5.35",
+    "postcss-modules": "^9.1.4",
+    "prettier": "^3.10.3",
     "rollup": "^1 || ^2 || ^3",
     "sinon": "^22.1.0",
     "ts-node": "^10.9.2",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.72.1"
+    "typescript-eslint": "^8.76.0"
   },
   "overrides": {
-    "@vercel/nft": {
-      "glob": "^14.0.4"
-    },
     "nyc": {
-      "glob": "^14.0.4",
-      "minimatch": "^11.0.5"
+      "glob": "^14.0.9",
+      "minimatch": "^11.0.18"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.5"
+      "minimatch": "^11.0.18"
     },
     "eslint": {
-      "minimatch": "^11.0.5"
+      "minimatch": "^11.0.18"
     },
     "downlevel-dts": {
       "shelljs": "^0.10.0"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.0.2"
     }
   },
   "engines": {
