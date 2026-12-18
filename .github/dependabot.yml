@@ -5,3 +5,33 @@ updates:
     directory: '/'
     schedule:
       interval: 'monthly'
+
+  # Also review "overrides" in `package.json` at each release - Dependabot doesn't
+  #  remove the ones that upstream releases have made redundant.
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    # Leave ranges alone when they already allow the new version - Runtime
+    #  dependency ranges are part of what plugin users install.
+    versioning-strategy: 'increase-if-necessary'
+    groups:
+      dev-dependencies:
+        dependency-type: 'development'
+        update-types:
+          - 'minor'
+          - 'patch'
+    ignore:
+      # User-facing upgrades, planned for v2.
+      - dependency-name: 'sass'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'rollup'
+        update-types: ['version-update:semver-major']
+      # Matches the lowest Node version in "engines".
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # `typescript-eslint` only supports versions below 6.1.
+      - dependency-name: 'typescript'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
